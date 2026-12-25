@@ -47,6 +47,7 @@ pip config set global.trusted-host 127.0.0.1
 | `DEVPISERVER_HOST` | `0.0.0.0` | 监听地址 |
 | `DEVPISERVER_PORT` | `3141` | 监听端口 |
 | `DEVPISERVER_SERVERDIR` | `/devpi/server` | 数据目录（挂卷用） |
+| `DEVPISERVER_REQUEST_TIMEOUT` | `60` | 上游请求超时秒数（devpi 默认仅 5 秒，大索引页易 502） |
 
 ## 断网（air-gapped）部署流程
 

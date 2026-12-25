@@ -24,7 +24,8 @@ RUN pip install --no-cache-dir -i ${PYPI_INDEX} devpi-client
 ENV DEVPISERVER_HOST=0.0.0.0 \
     DEVPISERVER_PORT=3141 \
     DEVPISERVER_MIRROR_URL=https://pypi.org/simple \
-    DEVPISERVER_OFFLINE=false
+    DEVPISERVER_OFFLINE=false \
+    DEVPISERVER_REQUEST_TIMEOUT=60
 
 COPY entrypoint-env.sh /entrypoint-env.sh
 RUN chmod +x /entrypoint-env.sh

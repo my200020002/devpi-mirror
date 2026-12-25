@@ -20,6 +20,8 @@ SERVERDIR="${DEVPISERVER_SERVERDIR:-/devpi/server}"
 PORT="${DEVPISERVER_PORT:-3141}"
 HOST="${DEVPISERVER_HOST:-0.0.0.0}"
 MIRROR="${DEVPISERVER_MIRROR_URL:-https://pypi.org/simple}"
+# 上游请求超时（devpi-server 默认仅 5 秒，抓大索引页容易超时 502）
+REQUEST_TIMEOUT="${DEVPISERVER_REQUEST_TIMEOUT:-60}"
 
 # offline 模式：DEVPISERVER_OFFLINE=true 时上游指向本机黑洞端口，
 # 物理上杜绝任何对外请求，仅服务本地已缓存的包。
@@ -37,7 +39,7 @@ if [ ! -f "${SERVERDIR}/.serverversion" ]; then
 fi
 
 # 2) 后台临时拉起 devpi-server，用于 API 配置
-devpi-server --host "${HOST}" --port "${PORT}" --restrict-modify root &
+devpi-server --host "${HOST}" --port "${PORT}" --restrict-modify root --request-timeout "${REQUEST_TIMEOUT}" &
 SERVER_PID=$!
 
 # 3) 等服务就绪（最多 60 秒）
@@ -65,4 +67,4 @@ log "INFO mirror_url = ${MIRROR}"
 kill "${SERVER_PID}" 2>/dev/null || true
 wait "${SERVER_PID}" 2>/dev/null || true
 log "INFO 正式启动 devpi-server (${HOST}:${PORT})"
-exec devpi-server --host "${HOST}" --port "${PORT}" --restrict-modify root
+exec devpi-server --host "${HOST}" --port "${PORT}" --restrict-modify root --request-timeout "${REQUEST_TIMEOUT}"
