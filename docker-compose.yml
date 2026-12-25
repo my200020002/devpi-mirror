@@ -1,0 +1,35 @@
+services:
+  devpi:
+    # 本地构建；发布镜像后可换成 image: 你的用户名/devpi-mirror:6.22.0
+    # 海外网络可删除下面的 args（直接走 Docker Hub / pypi.org）
+    build:
+      context: .
+      args:
+        BASE_IMAGE_PREFIX: docker.1ms.run/
+        PYPI_INDEX: https://mirrors.bfsu.edu.cn/pypi/web/simple
+    image: devpi-mirror:6.22.0
+    container_name: devpi
+    restart: unless-stopped
+    ports:
+      - "8180:3141"
+    environment:
+      # root 密码：初始化/管理/上传用（下载无需认证），必填
+      - DEVPISERVER_ROOT_PASSWORD=change-me-please
+      # 上游镜像源：本地没有的包从这里拉取并自动缓存
+      # 国内推荐：https://mirrors.bfsu.edu.cn/pypi/web/simple
+      #           https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
+      #           https://mirrors.aliyun.com/pypi/simple
+      - DEVPISERVER_MIRROR_URL=https://mirrors.bfsu.edu.cn/pypi/web/simple
+      # 内网（断网）部署时改为 true：上游指向本机黑洞，零外联，仅服务已缓存包
+      - DEVPISERVER_OFFLINE=false
+      # 容器内监听端口（与宿主机 8180 映射）
+      - DEVPISERVER_PORT=3141
+    volumes:
+      # 包缓存和索引数据（持久化；断网可用 = 这个目录里有什么就能装什么）
+      - ./devpi-data:/devpi/server
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3141/+api')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
